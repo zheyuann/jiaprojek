@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIA Justice Caffe — Law · Justice · Caffe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Cinzel:wght@400;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97E;
+    --gold-dark: #8B6914;
+    --black: #0A0A0A;
+    --deep: #111108;
+    --cream: #F5EDD8;
+    --cream-light: #FBF6EC;
+    --brown: #2A1A05;
+    --text-muted: #8A7A60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'EB Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* === CUSTOM CURSOR === */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+  .cursor.hover { width: 8px; height: 8px; }
+  .cursor-ring.hover { width: 60px; height: 60px; border-color: var(--gold); }
+
+  /* === LOADING SCREEN === */
+  .loader {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 10000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  .loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    animation: pulseFade 1.5s ease-in-out infinite;
+  }
+  .loader-line {
+    width: 0; height: 1px;
+    background: var(--gold);
+    margin-top: 24px;
+    animation: expandLine 2s ease forwards 0.3s;
+  }
+  @keyframes expandLine { to { width: 200px; } }
+  @keyframes pulseFade { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* === NAVBAR === */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 20px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.5s ease;
+    background: transparent;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    padding: 14px 5%;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--cream); }
+  .nav-links {
+    display: flex; gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--black);
+    background: var(--gold);
+    padding: 10px 24px;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+  .hamburger {
+    display: none;
+    flex-direction: column; gap: 5px;
+    cursor: none; padding: 5px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 1px;
+    background: var(--gold); transition: all 0.3s;
+  }
+
+  /* === SECTIONS === */
+  section { position: relative; overflow: hidden; }
+
+  /* === HERO === */
+  #hero {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--black);
+    position: relative;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.05) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+  }
+  .hero-content {
+    text-align: center; position: relative; z-index: 2;
+    padding: 0 20px;
+  }
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.5s;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.7s;
+    text-shadow: 0 0 80px rgba(201,168,76,0.3);
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--cream);
+    margin: 20px 0 16px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.9s;
+    letter-spacing: 0.05em;
+  }
+  .hero-tagline {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--text-muted);
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.1s;
+  }
+  .hero-divider {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 0 auto 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.3s;
+  }
+  .hero-cta-group {
+    display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.5s;
+  }
+  .btn-primary {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    background: var(--gold);
+    color: var(--black);
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold-light);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-outline {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    border: 1px solid rgba(201,168,76,0.5);
+    color: var(--gold);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 2s;
+  }
+  .scroll-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100%{ transform: scaleY(1); opacity: 1; }
+    50%{ transform: scaleY(0.5); opacity: 0.5; }
+  }
+
+  /* === ABOUT / PHILOSOPHY === */
+  #philosophy {
+    padding: 140px 5%;
+    background: var(--deep);
+  }
+  .philosophy-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center;
+  }
+  .philosophy-img-wrap {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+  }
+  .philosophy-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+  .philosophy-img-wrap:hover img { transform: scale(1.05); }
+  .philosophy-img-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.6) 0%, transparent 50%);
+    z-index: 1;
+  }
+  .philosophy-img-wrap::after {
+    content: '';
+    position: absolute;
+    top: -12px; left: -12px; right: 12px; bottom: 12px;
+    border: 1px solid rgba(201,168,76,0.3);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .philosophy-text { padding: 20px 0; }
+  .section-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 28px;
+  }
+  .section-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+  }
+  .section-body {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: rgba(245,237,216,0.75);
+    margin-bottom: 24px;
+  }
+  .gold-divider {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 32px 0;
+  }
+  .philosophy-values {
+    display: flex; flex-direction: column; gap: 20px;
+    margin-top: 40px;
+  }
+  .value-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px;
+    border: 1px solid rgba(201,168,76,0.15);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .value-item:hover {
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.04);
+  }
+  .value-icon {
+    font-size: 1.4rem;
+    color: var(--gold);
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .value-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .value-desc {
+    font-size: 0.95rem;
+    color: rgba(245,237,216,0.65);
+    line-height: 1.6;
+  }
+
+  /* === GALLERY === */
+  #gallery {
+    padding: 140px 5%;
+    background: var(--black);
+  }
+  .gallery-header {
+    text-align: center; max-width: 700px; margin: 0 auto 80px;
+  }
+  .gallery-grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 16px;
+  }
+  .g-item {
+    position: relative; overflow: hidden;
+    cursor: none;
+    background: #1a1a10;
+  }
+  .g-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .g-item:hover img { transform: scale(1.08); }
+  .g-item .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.3) 50%, transparent 100%);
+    opacity: 0; transition: opacity 0.5s ease;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 28px;
+  }
+  .g-item:hover .overlay { opacity: 1; }
+  .overlay-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .overlay-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: var(--cream);
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .overlay-desc {
+    font-size: 0.85rem;
+    color: rgba(245,237,216,0.75);
+    line-height: 1.6;
+    font-family: 'EB Garamond', serif;
+  }
+  .overlay-click {
+    margin-top: 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.25em;
+    color: var(--gold); text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .overlay-click::after {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .g-item:hover .overlay-click::after { width: 40px; }
+
+  /* Grid layout */
+  .g-item:nth-child(1)  { grid-column: 1/6;  grid-row: 1/3; aspect-ratio: unset; height: 500px; }
+  .g-item:nth-child(2)  { grid-column: 6/9;  grid-row: 1/2; height: 240px; }
+  .g-item:nth-child(3)  { grid-column: 9/13; grid-row: 1/2; height: 240px; }
+  .g-item:nth-child(4)  { grid-column: 6/9;  grid-row: 2/3; height: 244px; }
+  .g-item:nth-child(5)  { grid-column: 9/13; grid-row: 2/3; height: 244px; }
+  .g-item:nth-child(6)  { grid-column: 1/5;  grid-row: 3/4; height: 320px; }
+  .g-item:nth-child(7)  { grid-column: 5/9;  grid-row: 3/4; height: 320px; }
+  .g-item:nth-child(8)  { grid-column: 9/13; grid-row: 3/5; height: 656px; }
+  .g-item:nth-child(9)  { grid-column: 1/5;  grid-row: 4/5; height: 320px; }
+  .g-item:nth-child(10) { grid-column: 5/9;  grid-row: 4/5; height: 320px; }
+  .g-item:nth-child(11) { grid-column: 1/13; grid-row: 5/6; height: 380px; }
+
+  /* === LIGHTBOX === */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(0,0,0,0.97);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: all 0.4s ease;
+    padding: 40px;
+  }
+  .lightbox.active { opacity: 1; visibility: visible; }
+  .lightbox-inner {
+    max-width: 1100px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; background: #111108;
+    border: 1px solid rgba(201,168,76,0.2);
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.4s ease;
+    max-height: 90vh; overflow: hidden;
+  }
+  .lightbox.active .lightbox-inner {
+    transform: scale(1) translateY(0);
+  }
+  .lightbox-img {
+    position: relative; overflow: hidden;
+  }
+  .lightbox-img img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+  }
+  .lightbox-info {
+    padding: 48px;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+    justify-content: center;
+  }
+  .lb-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .lb-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-style: italic;
+    color: var(--cream); line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .lb-divider { width: 40px; height: 1px; background: var(--gold); margin-bottom: 24px; }
+  .lb-desc {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.05rem; line-height: 1.8;
+    color: rgba(245,237,216,0.75);
+    margin-bottom: 16px;
+  }
+  .lb-details {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+  .lb-detail-row {
+    display: flex; align-items: flex-start;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .lb-detail-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--gold); text-transform: uppercase;
+    min-width: 80px; margin-top: 2px;
+  }
+  .lb-detail-val {
+    font-size: 0.9rem;
+    color: rgba(245,237,216,0.7);
+    line-height: 1.5;
+  }
+  .lightbox-close {
+    position: absolute; top: 24px; right: 24px;
+    width: 44px; height: 44px;
+    border: 1px solid rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold);
+    font-size: 1.2rem;
+    cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+  }
+  .lightbox-close:hover { background: var(--gold); color: var(--black); }
+
+  /* === MENU === */
+  #menu {
+    padding: 140px 5%;
+    background: var(--deep);
+    position: relative;
+  }
+  #menu::before {
+    content: 'MENU';
+    position: absolute; right: 5%; top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Cinzel', serif;
+    font-size: 12vw; font-weight: 900;
+    color: rgba(201,168,76,0.03);
+    pointer-events: none; white-space: nowrap;
+  }
+  .menu-inner { max-width: 1200px; margin: 0 auto; }
+  .menu-header { text-align: center; margin-bottom: 80px; }
+  .menu-tabs {
+    display: flex; gap: 0; justify-content: center;
+    margin-bottom: 60px; border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .menu-tab {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    background: transparent;
+    border: none; color: var(--text-muted);
+    cursor: none; transition: all 0.3s;
+    position: relative;
+  }
+  .menu-tab::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0; right: 0;
+    height: 1px; background: var(--gold);
+    transform: scaleX(0); transition: transform 0.3s;
+  }
+  .menu-tab.active { color: var(--gold); }
+  .menu-tab.active::after { transform: scaleX(1); }
+  .menu-tab:hover { color: var(--gold-light); }
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px; background: rgba(201,168,76,0.1);
+  }
+  .menu-card {
+    padding: 36px; background: var(--deep);
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .menu-card:hover { background: rgba(201,168,76,0.03); }
+  .menu-card:hover::before { transform: scaleX(1); }
+  .menu-item-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: rgba(201,168,76,0.4); margin-bottom: 16px;
+  }
+  .menu-item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 600;
+    color: var(--cream); margin-bottom: 8px; line-height: 1.2;
+  }
+  .menu-item-desc {
+    font-size: 0.88rem;
+    color: rgba(245,237,216,0.5); line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .menu-item-price {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem; color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .menu-item-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem; letter-spacing: 0.15em;
+    padding: 4px 10px;
+    background: rgba(201,168,76,0.15);
+    color: var(--gold); border: 1px solid rgba(201,168,76,0.3);
+    text-transform: uppercase; margin-left: 12px;
+  }
+
+  /* === PAKET UTAMA === */
+  #packages {
+    padding: 140px 5%;
+    background: var(--black);
+  }
+  .packages-inner { max-width: 1200px; margin: 0 auto; }
+  .packages-header { text-align: center; margin-bottom: 80px; }
+  .packages-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 2px; background: rgba(201,168,76,0.15);
+  }
+  .package-card {
+    background: var(--black);
+    padding: 56px 48px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+  }
+  .package-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.5s ease;
+  }
+  .package-card:hover { background: rgba(201,168,76,0.03); }
+  .package-card:hover::before { height: 100%; }
+  .package-number {
+    font-family: 'Cinzel', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(201,168,76,0.06); line-height: 1;
+    position: absolute; top: 20px; right: 24px;
+    pointer-events: none;
+  }
+  .package-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .package-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 600; font-style: italic;
+    color: var(--cream); margin-bottom: 12px;
+  }
+  .package-tagline {
+    font-size: 0.9rem;
+    color: rgba(245,237,216,0.5); line-height: 1.6;
+    font-style: italic; margin-bottom: 28px;
+  }
+  .package-items {
+    list-style: none; margin-bottom: 32px;
+  }
+  .package-items li {
+    font-size: 0.95rem;
+    color: rgba(245,237,216,0.75);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .package-items li::before {
+    content: '—';
+    color: var(--gold); font-size: 0.7rem;
+  }
+  .package-price {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem; color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .package-price sup {
+    font-size: 0.9rem; vertical-align: super;
+    color: var(--gold-dark); margin-right: 4px;
+  }
+
+  /* === ATMOSPHERE / QUOTE === */
+  #atmosphere {
+    padding: 140px 5%;
+    background: var(--deep);
+    text-align: center;
+    position: relative;
+  }
+  .atm-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .atm-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    font-style: italic;
+    color: var(--cream);
+    max-width: 900px; margin: 0 auto 40px;
+    line-height: 1.4;
+    position: relative; z-index: 1;
+  }
+  .atm-quote::before {
+    content: '"';
+    font-size: 8rem;
+    color: rgba(201,168,76,0.1);
+    position: absolute; top: -40px; left: -20px;
+    font-family: 'Cinzel', serif; line-height: 1;
+  }
+  .atm-author {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  .atm-stats {
+    display: flex; justify-content: center; gap: 80px;
+    margin-top: 80px; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .stat-item { text-align: center; }
+  .stat-number {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold); font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.9rem; color: var(--text-muted);
+    margin-top: 8px; letter-spacing: 0.1em;
+  }
+  .stat-divider {
+    width: 1px; background: rgba(201,168,76,0.2);
+    align-self: stretch;
+  }
+
+  /* === INFO / LOCATION === */
+  #info {
+    padding: 140px 5%;
+    background: var(--black);
+  }
+  .info-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  }
+  .info-block { }
+  .info-detail {
+    display: flex; align-items: flex-start; gap: 20px;
+    margin-bottom: 36px; padding-bottom: 36px;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .info-detail:last-child { border-bottom: none; }
+  .info-icon {
+    width: 48px; height: 48px;
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .info-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .info-value {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.05rem; color: var(--cream);
+    line-height: 1.6;
+  }
+  .info-map-placeholder {
+    width: 100%; aspect-ratio: 4/3;
+    background: #111;
+    border: 1px solid rgba(201,168,76,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    position: relative; overflow: hidden;
+  }
+  .map-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .map-gold-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-style: italic;
+    color: var(--gold);
+  }
+  .map-bg-text {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 6rem; font-weight: 900;
+    color: rgba(201,168,76,0.04);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+  }
+
+  /* === PROMO BANNER === */
+  #promo {
+    padding: 80px 5%;
+    background: var(--gold);
+    position: relative; overflow: hidden;
+  }
+  #promo::before {
+    content: 'PROMO';
+    position: absolute; right: -2%; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 15vw; font-weight: 900;
+    color: rgba(0,0,0,0.08); pointer-events: none;
+  }
+  .promo-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 40px; flex-wrap: wrap;
+  }
+  .promo-text { color: var(--black); }
+  .promo-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.4em;
+    text-transform: uppercase; margin-bottom: 12px;
+    opacity: 0.6;
+  }
+  .promo-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 700; line-height: 1.1;
+  }
+  .promo-desc {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem; margin-top: 12px;
+    opacity: 0.75; line-height: 1.6;
+  }
+  .promo-price-wrap { text-align: right; }
+  .promo-from {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(0,0,0,0.6); margin-bottom: 4px;
+  }
+  .promo-price {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 900; color: var(--black);
+    line-height: 1;
+  }
+  .promo-note {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: rgba(0,0,0,0.6); margin-top: 4px;
+  }
+  .btn-dark {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: var(--black);
+    color: var(--gold);
+    text-decoration: none;
+    transition: all 0.3s;
+    margin-top: 24px;
+    display: inline-block;
+  }
+  .btn-dark:hover { background: var(--brown); }
+
+  /* === FOOTER === */
+  footer {
+    padding: 80px 5% 40px;
+    background: var(--deep);
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--gold); margin-bottom: 8px;
+  }
+  .footer-brand-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.4em;
+    color: var(--text-muted); text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .footer-brand-desc {
+    font-size: 0.95rem;
+    color: rgba(245,237,216,0.5);
+    line-height: 1.8; max-width: 340px;
+  }
+  .footer-col-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 24px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .footer-links { list-style: none; }
+  .footer-links li {
+    margin-bottom: 12px;
+  }
+  .footer-links a {
+    font-size: 0.9rem;
+    color: rgba(245,237,216,0.5);
+    text-decoration: none; transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 40px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    flex-wrap: wrap; gap: 20px;
+  }
+  .footer-copy {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: rgba(245,237,216,0.3); text-transform: uppercase;
+  }
+  .footer-pillars {
+    display: flex; gap: 32px;
+  }
+  .footer-pillar {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    color: var(--gold); text-transform: uppercase;
+  }
+
+  /* === SCROLL ANIMATIONS === */
+  [data-anim] {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  [data-anim="slide-left"] {
+    transform: translateX(-60px);
+  }
+  [data-anim="slide-right"] {
+    transform: translateX(60px);
+  }
+  [data-anim="scale"] {
+    transform: scale(0.9);
+  }
+  [data-anim="fade"] {
+    transform: none;
+  }
+  [data-anim].visible {
+    opacity: 1;
+    transform: none;
+  }
+  [data-delay="1"] { transition-delay: 0.1s; }
+  [data-delay="2"] { transition-delay: 0.2s; }
+  [data-delay="3"] { transition-delay: 0.3s; }
+  [data-delay="4"] { transition-delay: 0.4s; }
+  [data-delay="5"] { transition-delay: 0.5s; }
+  [data-delay="6"] { transition-delay: 0.6s; }
+
+  /* Section entry animations */
+  .section-reveal {
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .section-reveal.revealed { opacity: 1; }
+
+  /* Clip path reveals */
+  [data-clip] {
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  [data-clip].visible {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* === MOBILE NAV === */
+  .mobile-menu {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 900;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 40px;
+    opacity: 0; visibility: hidden;
+    transition: all 0.4s;
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; }
+  .mobile-menu a {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem; letter-spacing: 0.2em;
+    color: var(--cream); text-decoration: none;
+    text-transform: uppercase; transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 1024px) {
+    .philosophy-inner { grid-template-columns: 1fr; }
+    .philosophy-img-wrap { aspect-ratio: 16/9; height: 400px; }
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .g-item { grid-column: auto !important; grid-row: auto !important; height: 280px !important; }
+    .packages-grid { grid-template-columns: 1fr; }
+    .info-inner { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .philosophy-inner { gap: 40px; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .g-item { height: 240px !important; }
+    .packages-grid { grid-template-columns: 1fr; }
+    .info-inner { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .atm-stats { gap: 40px; }
+    .lightbox-inner { grid-template-columns: 1fr; max-height: 95vh; }
+    .lightbox-img { height: 300px; }
+    .promo-inner { flex-direction: column; }
+    .promo-price-wrap { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+  <div class="loader-logo">JIA</div>
+  <div class="loader-line"></div>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">JIA <span>JUSTICE CAFFE</span></a>
+  <ul class="nav-links">
+    <li><a href="#philosophy">Tentang</a></li>
+    <li><a href="#gallery">Galeri</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#packages">Paket</a></li>
+    <li><a href="#info">Lokasi</a></li>
+  </ul>
+  <a href="https://wa.me/6285222322254" class="nav-cta" target="_blank"><span>Reservasi</span></a>
+  <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#philosophy" onclick="toggleMobileMenu()">Tentang</a>
+  <a href="#gallery" onclick="toggleMobileMenu()">Galeri</a>
+  <a href="#menu" onclick="toggleMobileMenu()">Menu</a>
+  <a href="#packages" onclick="toggleMobileMenu()">Paket</a>
+  <a href="#info" onclick="toggleMobileMenu()">Lokasi</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Law · Justice · Caffe — Garut, Jawa Barat</p>
+    <h1 class="hero-title">JIA</h1>
+    <p class="hero-subtitle">Justice Caffe</p>
+    <p class="hero-tagline">Tempat Kopi Bertemu Keadilan · Naik Jika Kamu Siap Bicara Bernilai</p>
+    <div class="hero-divider"></div>
+    <div class="hero-cta-group">
+      <a href="#menu" class="btn-primary"><span>Lihat Menu</span></a>
+      <a href="#gallery" class="btn-outline">Jelajahi Ruang</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== PHILOSOPHY ===== -->
+<section id="philosophy">
+  <div class="philosophy-inner">
+    <div class="philosophy-img-wrap" data-anim="slide-left">
+      <img src="IMG-20260430-WA0059.jpg" alt="JIA Justice Caffe Entrance" loading="lazy">
+    </div>
+    <div class="philosophy-text">
+      <span class="section-eyebrow" data-anim data-delay="1">Tentang Kami</span>
+      <h2 class="section-title" data-anim data-delay="2">Bukan Sekadar<br><em>Kopi Biasa.</em></h2>
+      <p class="section-body" data-anim data-delay="3">
+        JIA Justice Caffe adalah cafe hukum kolonial kontemporer yang lahir dari keyakinan bahwa setiap percakapan bermakna layak ditemani kopi terbaik. Di sini, hukum, keadilan, dan cita rasa bertemu dalam harmoni.
+      </p>
+      <p class="section-body" data-anim data-delay="3">
+        Berlokasi di Jalan Ibrahim Adjie — Jalan Yang Sunyi — Garut, kami menghadirkan ruang bagi mereka yang percaya bahwa nilai-nilai tak ternilai harganya.
+      </p>
+      <div class="gold-divider" data-anim data-delay="3"></div>
+      <div class="philosophy-values">
+        <div class="value-item" data-anim data-delay="3">
+          <div class="value-icon">⚖️</div>
+          <div>
+            <div class="value-label">Law</div>
+            <div class="value-desc">Aturan adalah dasar. Integritas adalah harga mati.</div>
+          </div>
+        </div>
+        <div class="value-item" data-anim data-delay="4">
+          <div class="value-icon">🏛️</div>
+          <div>
+            <div class="value-label">Justice</div>
+            <div class="value-desc">Kami percaya keadilan dimulai dari diri sendiri.</div>
+          </div>
+        </div>
+        <div class="value-item" data-anim data-delay="5">
+          <div class="value-icon">☕</div>
+          <div>
+            <div class="value-label">Caffe</div>
+            <div class="value-desc">Rasa adalah seni. Pelayanan adalah kehormatan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery">
+  <div class="gallery-header">
+    <span class="section-eyebrow" data-anim>Galeri</span>
+    <h2 class="section-title" data-anim data-delay="2">Ruang yang<br><em>Bercerita.</em></h2>
+    <p class="section-body" data-anim data-delay="3" style="max-width:500px;margin:0 auto;">Klik setiap gambar untuk melihat cerita di baliknya.</p>
+  </div>
+
+  <div class="gallery-grid" id="galleryGrid">
+    <div class="g-item" data-anim="scale" data-lightbox="0">
+      <img src="IMG-20260502-WA0032.jpg" alt="Bar Counter JIA">
+      <div class="overlay">
+        <span class="overlay-tag">Interior · Bar</span>
+        <div class="overlay-title">Meja Utama Keadilan</div>
+        <div class="overlay-desc">Bar counter bermarmer putih dengan logo JIA dalam emas — jantung dari JIA Justice Caffe.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="1" data-lightbox="1">
+      <img src="IMG-20260430-WA0059.jpg" alt="Entrance Gate">
+      <div class="overlay">
+        <span class="overlay-tag">Eksterior · Pintu Masuk</span>
+        <div class="overlay-title">Gerbang Bernilai</div>
+        <div class="overlay-desc">Naik jika kamu siap bicara bernilai. Gerbang kayu bambu yang menyambut setiap tamu.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="2" data-lightbox="2">
+      <img src="IMG-20260502-WA0031.jpg" alt="Wooden Cup">
+      <div class="overlay">
+        <span class="overlay-tag">Signature · Minuman</span>
+        <div class="overlay-title">Kopi Batavia</div>
+        <div class="overlay-desc">Disajikan dalam cangkir kayu berukir eksklusif berlogo JIA. Kopi Nusantara, rasa berkelas.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="2" data-lightbox="3">
+      <img src="IMG-20260502-WA0028.jpg" alt="Decorative Tree">
+      <div class="overlay">
+        <span class="overlay-tag">Atmosfer · Dekorasi</span>
+        <div class="overlay-title">Pohon Cahaya</div>
+        <div class="overlay-desc">Instalasi pohon dengan cahaya hangat — simbol keteguhan yang tumbuh dalam kegelapan.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="3" data-lightbox="4">
+      <img src="IMG-20260502-WA0029.jpg" alt="Menu Signs">
+      <div class="overlay">
+        <span class="overlay-tag">Branding · Signage</span>
+        <div class="overlay-title">Putusan Rasa Terbaik</div>
+        <div class="overlay-desc">Koleksi signage bertema hukum: dari menu papan hingga spanduk promo malam.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="1" data-lightbox="5">
+      <img src="IMG-20260502-WA0030.jpg" alt="Dapur Keras Interior">
+      <div class="overlay">
+        <span class="overlay-tag">Interior · Ruang Makan</span>
+        <div class="overlay-title">Dapur Keras</div>
+        <div class="overlay-desc">Area dining bergaya kolonial: kursi putih, meja bundar, rak buku hukum, dan kata-kata penuh makna di dinding.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="2" data-lightbox="6">
+      <img src="IMG-20260502-WA0027.jpg" alt="Brand Poster">
+      <div class="overlay">
+        <span class="overlay-tag">Branding · Identitas</span>
+        <div class="overlay-title">Tempat Kopi Bertemu Keadilan</div>
+        <div class="overlay-desc">Area terbuka dengan pemandangan sawah dan gunung. Diskusi hukum. Ruang Advokat privat.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="3" data-lightbox="7">
+      <img src="IMG-20260502-WA0025.jpg" alt="Menu Paket Utama">
+      <div class="overlay">
+        <span class="overlay-tag">Menu · Paket Utama</span>
+        <div class="overlay-title">Dari Rakyat, Untuk Perlawanan</div>
+        <div class="overlay-desc">Empat paket rakyat mulai 17K: Akar Bertahan, Tanah Perjuangan, Rasa Rakyat, dan Meja Keputusan.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="1" data-lightbox="8">
+      <img src="IMG-20260502-WA0026.jpg" alt="Trial Opening">
+      <div class="overlay">
+        <span class="overlay-tag">Event · Trial Opening</span>
+        <div class="overlay-title">Grand Trial Opening JIA</div>
+        <div class="overlay-desc">Jumat 9/10/11 Mei 2025, 17:00–21:00. Nikmati warisan rasa Nusantara. Rekrutmen terpilih tersedia.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="2" data-lightbox="9">
+      <img src="IMG-20260502-WA0033.jpg" alt="Entrance Night">
+      <div class="overlay">
+        <span class="overlay-tag">Eksterior · Malam</span>
+        <div class="overlay-title">Malam di JIA</div>
+        <div class="overlay-desc">Gerbang berlampu lilin menyambut di malam hari. Di sini, setiap kedatangan adalah momen bersejarah.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+    <div class="g-item" data-anim="scale" data-delay="1" data-lightbox="10">
+      <img src="IMG-20260502-WA0034.jpg" alt="Building Exterior">
+      <div class="overlay">
+        <span class="overlay-tag">Eksterior · Bangunan</span>
+        <div class="overlay-title">Dari Awal yang Sederhana</div>
+        <div class="overlay-desc">Bangunan JIA Justice Caffe yang terus berkembang — dari pondasi ke mahkota keadilan.</div>
+        <div class="overlay-click">Klik untuk detail</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header">
+      <span class="section-eyebrow" data-anim>Pilihan Kami</span>
+      <h2 class="section-title" data-anim data-delay="2">Menu <em>Pilihan JIA</em></h2>
+      <p class="section-body" data-anim data-delay="3" style="max-width:500px;margin:0 auto;">Dengan makna di balik setiap seduhan.</p>
+    </div>
+    <div class="menu-tabs" data-anim data-delay="2">
+      <button class="menu-tab active" onclick="switchTab('kopi')">Minuman</button>
+      <button class="menu-tab" onclick="switchTab('makanan')">Makanan</button>
+      <button class="menu-tab" onclick="switchTab('snack')">Snack</button>
+      <button class="menu-tab" onclick="switchTab('signature')">Signature</button>
+    </div>
+
+    <div class="menu-panel active" id="tab-kopi">
+      <div class="menu-grid">
+        <div class="menu-card" data-anim data-delay="1">
+          <div class="menu-item-number">01</div>
+          <div class="menu-item-name">Espresso Eksekusi</div>
+          <div class="menu-item-desc">Pukulan pertama yang langsung terasa. Espresso murni, tanpa kompromi.</div>
+          <div class="menu-item-price">Rp 20.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="2">
+          <div class="menu-item-number">02</div>
+          <div class="menu-item-name">Cappuccino Banding</div>
+          <div class="menu-item-desc">Seimbang seperti argumen terbaik. Susu lembut bertemu espresso kuat.</div>
+          <div class="menu-item-price">Rp 30.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="3">
+          <div class="menu-item-number">03</div>
+          <div class="menu-item-name">Latte Perdamaian</div>
+          <div class="menu-item-desc">Ketika susu dan kopi berdamai dalam satu gelas yang harmonis.</div>
+          <div class="menu-item-price">Rp 30.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="4">
+          <div class="menu-item-number">04</div>
+          <div class="menu-item-name">Americano Dakwaan</div>
+          <div class="menu-item-desc">Hitam, tegas, dan jelas. Seperti dakwaan yang tak bisa dibantah.</div>
+          <div class="menu-item-price">Rp 30.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="1">
+          <div class="menu-item-number">05</div>
+          <div class="menu-item-name">Kopi Pahit</div>
+          <div class="menu-item-desc">Asli. Pahit. Jujur. Tidak perlu pemanis untuk yang berjiwa kuat.</div>
+          <div class="menu-item-price">Rp 17.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="2">
+          <div class="menu-item-number">06</div>
+          <div class="menu-item-name">Kopi Susu</div>
+          <div class="menu-item-desc">Manis dan hangat, untuk yang masih percaya pada keindahan sederhana.</div>
+          <div class="menu-item-price">Rp 17.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="3">
+          <div class="menu-item-number">07</div>
+          <div class="menu-item-name">Teh Hangat</div>
+          <div class="menu-item-desc">Menenangkan jiwa di tengah tegangan. Teh pilihan terbaik JIA.</div>
+          <div class="menu-item-price">Rp 17.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="4">
+          <div class="menu-item-number">08</div>
+          <div class="menu-item-name">Teh Tubruk</div>
+          <div class="menu-item-desc">Tradisional, otentik, dan penuh karakter. Jalan tengah yang terpilih.</div>
+          <div class="menu-item-price">Rp 17.000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-panel" id="tab-makanan">
+      <div class="menu-grid">
+        <div class="menu-card" data-anim data-delay="1">
+          <div class="menu-item-number">01</div>
+          <div class="menu-item-name">Nasi Goreng Putusan Final</div>
+          <div class="menu-item-desc">Diputuskan dengan cita rasa terbaik. Nasi goreng spesial yang tak bisa digugat.</div>
+          <div class="menu-item-price">Rp 35.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="2">
+          <div class="menu-item-number">02</div>
+          <div class="menu-item-name">Mie Goreng Pasal 378</div>
+          <div class="menu-item-desc">Berisi, memuaskan, dan tak terduga. Mie goreng penuh kejutan rasa.</div>
+          <div class="menu-item-price">Rp 35.000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-panel" id="tab-snack">
+      <div class="menu-grid">
+        <div class="menu-card" data-anim data-delay="1">
+          <div class="menu-item-number">01</div>
+          <div class="menu-item-name">Roti Bakar Saksi Kunci</div>
+          <div class="menu-item-desc">Saksi yang tak bisa diabaikan. Roti bakar renyah dengan isian kunci kemenangan.</div>
+          <div class="menu-item-price">Rp 35.000</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="2">
+          <div class="menu-item-number">02</div>
+          <div class="menu-item-name">Tahu Hukum</div>
+          <div class="menu-item-desc">Sederhana namun berprinsip. Tahu dengan bumbu yang adil dan merata.</div>
+          <div class="menu-item-price">Rp 35.000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-panel" id="tab-signature">
+      <div class="menu-grid">
+        <div class="menu-card" data-anim data-delay="1">
+          <div class="menu-item-number">01</div>
+          <div class="menu-item-name">Kopi Peradilan <span class="menu-item-badge">Signature</span></div>
+          <div class="menu-item-desc">Resep eksklusif JIA. Dibuat dengan standar tertinggi dan dedikasi penuh.</div>
+          <div class="menu-item-price">Harga Spesial</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="2">
+          <div class="menu-item-number">02</div>
+          <div class="menu-item-name">Justice Signature Latte <span class="menu-item-badge">Signature</span></div>
+          <div class="menu-item-desc">Latte kreasi masterchef JIA. Setiap tegukan adalah pernyataan keadilan rasa.</div>
+          <div class="menu-item-price">Harga Spesial</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="3">
+          <div class="menu-item-number">03</div>
+          <div class="menu-item-name">Es Kopi Dakwaan <span class="menu-item-badge">Signature</span></div>
+          <div class="menu-item-desc">Dingin, kuat, dan membekas. Es kopi yang meninggalkan kesan tak terhapuskan.</div>
+          <div class="menu-item-price">Harga Spesial</div>
+        </div>
+        <div class="menu-card" data-anim data-delay="4">
+          <div class="menu-item-number">04</div>
+          <div class="menu-item-name">Kopi Batavia <span class="menu-item-badge">Heritage</span></div>
+          <div class="menu-item-desc">Disajikan dalam cangkir kayu berukir eksklusif. Kopi Nusantara, rasa berkelas.</div>
+          <div class="menu-item-price">Harga Spesial</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAKET UTAMA ===== -->
+<section id="packages">
+  <div class="packages-inner">
+    <div class="packages-header">
+      <span class="section-eyebrow" data-anim>Paket Spesial</span>
+      <h2 class="section-title" data-anim data-delay="2">Paket Utama <em>JIA</em></h2>
+      <p class="section-body" data-anim data-delay="3" style="max-width:500px;margin:0 auto;">Dari Rakyat, Untuk Perlawanan. Karena keadilan harus terjangkau oleh semua.</p>
+    </div>
+    <div class="packages-grid">
+      <div class="package-card" data-anim data-delay="1">
+        <div class="package-number">01</div>
+        <div class="package-name">Paket Pertama</div>
+        <div class="package-title">"Akar Bertahan"</div>
+        <p class="package-tagline">Dari akar yang sederhana, manusia belajar bertahan tanpa menyerah.</p>
+        <ul class="package-items">
+          <li>Ubi Kukus + Gula Kinca</li>
+          <li>Kulub Suuk</li>
+          <li>Teh Hangat / Kopi Pahit</li>
+        </ul>
+        <div class="package-price"><sup>Rp</sup>17.000</div>
+      </div>
+      <div class="package-card" data-anim data-delay="2">
+        <div class="package-number">02</div>
+        <div class="package-name">Paket Kedua</div>
+        <div class="package-title">"Tanah Perjuangan"</div>
+        <p class="package-tagline">Di tanah keras, lahir keteguhan yang tak mudah patah.</p>
+        <ul class="package-items">
+          <li>Singkong + Gula Kinca / Asin</li>
+          <li>Kulub Suuk</li>
+          <li>Teh Tubruk / Kopi Jalan Tengah</li>
+        </ul>
+        <div class="package-price"><sup>Rp</sup>17.000</div>
+      </div>
+      <div class="package-card" data-anim data-delay="3">
+        <div class="package-number">03</div>
+        <div class="package-name">Paket Ketiga</div>
+        <div class="package-title">"Rasa Rakyat"</div>
+        <p class="package-tagline">Rakyat tak butuh kemewahan, cukup rasa yang jujur dan menguatkan.</p>
+        <ul class="package-items">
+          <li>Pisang Goreng Coklat / Keju</li>
+          <li>Kulub Suuk</li>
+          <li>Teh Manis / Kopi Susu</li>
+        </ul>
+        <div class="package-price"><sup>Rp</sup>17.000</div>
+      </div>
+      <div class="package-card" data-anim data-delay="4">
+        <div class="package-number">04</div>
+        <div class="package-name">Paket Keempat</div>
+        <div class="package-title">"Meja Keputusan"</div>
+        <p class="package-tagline">Di atas meja sederhana, keputusan besar sering ditentukan.</p>
+        <ul class="package-items">
+          <li>Roti Gambang + Butter & Gula Aren</li>
+          <li>Kulub Suuk</li>
+          <li>Kopi Pahit / Teh Premium</li>
+        </ul>
+        <div class="package-price"><sup>Rp</sup>17.000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUOTE / ATMOSPHERE ===== -->
+<section id="atmosphere">
+  <div class="atm-bg"></div>
+  <blockquote class="atm-quote" data-anim="fade">
+    "Tidak semua percakapan lahir di ruang sidang. Beberapa dimulai dari meja kopi."
+  </blockquote>
+  <p class="atm-author" data-anim data-delay="2">— JIA Justice Caffe</p>
+
+  <div class="atm-stats">
+    <div class="stat-item" data-anim data-delay="1">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Nilai Utama</div>
+    </div>
+    <div class="stat-divider" data-anim data-delay="2"></div>
+    <div class="stat-item" data-anim data-delay="2">
+      <div class="stat-number">17K</div>
+      <div class="stat-label">Mulai Dari</div>
+    </div>
+    <div class="stat-divider" data-anim data-delay="3"></div>
+    <div class="stat-item" data-anim data-delay="3">
+      <div class="stat-number">4</div>
+      <div class="stat-label">Paket Rakyat</div>
+    </div>
+    <div class="stat-divider" data-anim data-delay="4"></div>
+    <div class="stat-item" data-anim data-delay="4">
+      <div class="stat-number">∞</div>
+      <div class="stat-label">Cerita Tanpa Batas</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROMO MALAM ===== -->
+<section id="promo">
+  <div class="promo-inner">
+    <div class="promo-text" data-anim="slide-left">
+      <div class="promo-eyebrow">Promo Spesial Malam</div>
+      <div class="promo-title">Paket "Vonis Irit"</div>
+      <div class="promo-desc">Espresso Eksekusi + Nasi Goreng Putusan Final.<br>Hukumi malammu dengan nikmat. Live music tonight!</div>
+      <a href="https://wa.me/6285222322254" class="btn-dark" target="_blank">Pesan Sekarang</a>
+    </div>
+    <div class="promo-price-wrap" data-anim="slide-right">
+      <div class="promo-from">Hanya</div>
+      <div class="promo-price">35K</div>
+      <div class="promo-note">Berlaku setiap malam di JIA</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INFO / LOKASI ===== -->
+<section id="info">
+  <div class="info-inner">
+    <div class="info-block">
+      <span class="section-eyebrow" data-anim>Kunjungi Kami</span>
+      <h2 class="section-title" data-anim data-delay="2">Temukan <em>JIA</em></h2>
+      <p class="section-body" data-anim data-delay="3">Kami berada di jalan yang sunyi — namun penuh makna. Datang, rasakan, dan jadilah bagian dari awal standar baru di Garut.</p>
+      <div class="info-detail" data-anim data-delay="3">
+        <div class="info-icon">📍</div>
+        <div>
+          <div class="info-label">Alamat</div>
+          <div class="info-value">Jln. Ibrahim Adjie (JIA)<br>Jalan Yang Sunyi<br>Ibu Kota Dunia, Garut — Jawa Barat</div>
+        </div>
+      </div>
+      <div class="info-detail" data-anim data-delay="4">
+        <div class="info-icon">🕐</div>
+        <div>
+          <div class="info-label">Jam Operasional</div>
+          <div class="info-value">Setiap Hari<br>17:00 — 22:00 WIB<br><em style="font-size:0.85rem;color:var(--text-muted);">Opening simbolik 17:17</em></div>
+        </div>
+      </div>
+      <div class="info-detail" data-anim data-delay="5">
+        <div class="info-icon">📱</div>
+        <div>
+          <div class="info-label">Kontak & Reservasi</div>
+          <div class="info-value">
+            0852-2232-2254<br>
+            0812-2389-2104<br>
+            0852-2427-427
+          </div>
+        </div>
+      </div>
+      <div class="info-detail" data-anim data-delay="6">
+        <div class="info-icon">📷</div>
+        <div>
+          <div class="info-label">Instagram</div>
+          <div class="info-value"><a href="https://instagram.com/jiajusticecafe" style="color:var(--gold);text-decoration:none;" target="_blank">@jiajusticecafe</a></div>
+        </div>
+      </div>
+    </div>
+    <div data-anim="slide-right">
+      <div class="info-map-placeholder">
+        <div class="map-bg-text">JIA</div>
+        <div class="map-text">Lokasi Kami</div>
+        <div class="map-gold-text">Garut, Jawa Barat</div>
+        <div class="map-text" style="font-size:0.8rem;">Jln. Ibrahim Adjie</div>
+        <a href="https://maps.google.com/?q=JIA+Justice+Caffe+Garut" target="_blank" class="btn-primary" style="margin-top:16px;"><span>Buka di Google Maps</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">JIA</div>
+        <div class="footer-brand-sub">Justice Caffe · Garut</div>
+        <p class="footer-brand-desc">Cafe hukum kolonial kontemporer. Di sini, Law, Justice, dan Caffe bertemu dalam harmoni yang tak tergoyahkan.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigasi</div>
+        <ul class="footer-links">
+          <li><a href="#philosophy">Tentang JIA</a></li>
+          <li><a href="#gallery">Galeri</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#packages">Paket Utama</a></li>
+          <li><a href="#info">Lokasi & Kontak</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Kontak</div>
+        <ul class="footer-links">
+          <li><a href="https://wa.me/6285222322254">WhatsApp JIA</a></li>
+          <li><a href="https://instagram.com/jiajusticecafe">@jiajusticecafe</a></li>
+          <li><a href="#">Jln. Ibrahim Adjie, Garut</a></li>
+          <li><a href="#">17:00 — 22:00 WIB</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 JIA Justice Caffe · All Rights Reserved</div>
+      <div class="footer-pillars">
+        <span class="footer-pillar">Law</span>
+        <span class="footer-pillar">·</span>
+        <span class="footer-pillar">Justice</span>
+        <span class="footer-pillar">·</span>
+        <span class="footer-pillar">Caffe</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== LIGHTBOX ===== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-inner" id="lightboxInner">
+    <div class="lightbox-img">
+      <img id="lbImg" src="" alt="">
+    </div>
+    <div class="lightbox-info" id="lbInfo"></div>
+  </div>
+</div>
+
+<script>
+// === LOADER ===
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1800);
+});
+
+// === CUSTOM CURSOR ===
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('a, button, .g-item, .menu-card, .package-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.classList.add('hover');
+    cursorRing.classList.add('hover');
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.classList.remove('hover');
+    cursorRing.classList.remove('hover');
+  });
+});
+
+// === NAVBAR SCROLL ===
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// === MOBILE MENU ===
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// === SCROLL ANIMATIONS ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    } else {
+      entry.target.classList.remove('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('[data-anim], [data-clip]').forEach(el => {
+  observer.observe(el);
+});
+
+// === MENU TABS ===
+function switchTab(tab) {
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  const panel = document.getElementById('tab-' + tab);
+  panel.classList.add('active');
+  // re-observe animations in new panel
+  panel.querySelectorAll('[data-anim]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => observer.observe(el), 10);
+  });
+}
+
+// === LIGHTBOX DATA ===
+const lightboxData = [
+  {
+    img: 'IMG-20260502-WA0032.jpg',
+    tag: 'Interior · Bar Counter',
+    title: 'Meja Utama Keadilan',
+    desc: 'Bar counter bermarmer putih premium dengan logo JIA dalam huruf emas. Inilah jantung dari JIA Justice Caffe — tempat setiap pesanan menjadi ritual.',
+    details: [
+      { label: 'Lokasi', val: 'Area utama cafe' },
+      { label: 'Gaya', val: 'Kolonial Kontemporer' },
+      { label: 'Material', val: 'Marmer putih, emas' }
+    ]
+  },
+  {
+    img: 'IMG-20260430-WA0059.jpg',
+    tag: 'Eksterior · Pintu Masuk',
+    title: 'Gerbang Bernilai',
+    desc: '"Naik Jika Kamu Siap Bicara Bernilai." Gerbang kayu dengan atap alang-alang dan lampu taman yang hangat menyambut setiap tamu dengan keanggunan Nusantara.',
+    details: [
+      { label: 'Material', val: 'Kayu jati, alang-alang' },
+      { label: 'Motif', val: 'Logo timbang emas' },
+      { label: 'Suasana', val: 'Kolonial, hangat' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0031.jpg',
+    tag: 'Signature · Minuman Khas',
+    title: 'Kopi Batavia dalam Cangkir Kayu',
+    desc: 'Disajikan dalam cangkir kayu berukir eksklusif berlogo JIA Justice Caffe. Kopi hitam Nusantara yang berasap — simbol kejujuran rasa tanpa kompromi.',
+    details: [
+      { label: 'Cangkir', val: 'Kayu terukir khusus' },
+      { label: 'Kopi', val: 'Kopi Batavia pilihan' },
+      { label: 'Harga', val: 'Harga Spesial' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0028.jpg',
+    tag: 'Atmosfer · Instalasi Dekorasi',
+    title: 'Pohon Cahaya',
+    desc: 'Instalasi artistik pohon kering dengan lampu fairy lights hangat. Simbol keteguhan yang tumbuh dalam kegelapan — seperti keadilan yang selalu menemukan cahayanya.',
+    details: [
+      { label: 'Jenis', val: 'Instalasi seni' },
+      { label: 'Makna', val: 'Keteguhan & harapan' },
+      { label: 'Cahaya', val: 'LED warm white' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0029.jpg',
+    tag: 'Branding · Signage',
+    title: 'Putusan Rasa Terbaik Hari Ini',
+    desc: 'Koleksi signage bertema hukum: papan menu bundar "Putusan Rasa Terbaik Hari Ini", menu board resmi, quote board, dan spanduk promo malam "Paket Vonis Irit 35K".',
+    details: [
+      { label: 'Signature', val: 'Kopi Peradilan, Justice Latte, Es Kopi Dakwaan' },
+      { label: 'Promo', val: 'Paket Vonis Irit 35K' },
+      { label: 'Quote', val: 'Di sini bukan sekadar ngopi...' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0030.jpg',
+    tag: 'Interior · Ruang Dining',
+    title: 'Dapur Keras',
+    desc: 'Area dining bergaya kolonial dengan kursi putih, meja bundar, dan rak hukum di dinding. Kutipan "Advocate is not a job, it is a calling" menjadi penegasan nilai JIA.',
+    details: [
+      { label: 'Kapasitas', val: 'Multiple tables' },
+      { label: 'Gaya', val: 'Colonial white & dark wood' },
+      { label: 'Fasilitas', val: 'AC, open kitchen view' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0027.jpg',
+    tag: 'Branding · Identitas',
+    title: 'Tempat Kopi Bertemu Keadilan',
+    desc: 'JIA hadir dengan tiga ruang utama: Ngopi Santai dengan pemandangan sawah dan gunung, Diskusi Hukum untuk konsultasi santai, dan Ruang Advokat yang lebih privat.',
+    details: [
+      { label: 'Ruang 1', val: 'Ngopi Santai — area terbuka' },
+      { label: 'Ruang 2', val: 'Diskusi Hukum' },
+      { label: 'Ruang 3', val: 'Ruang Advokat privat' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0025.jpg',
+    tag: 'Menu · Paket Utama JIA',
+    title: 'Dari Rakyat, Untuk Perlawanan',
+    desc: 'Empat paket rakyat masing-masing Rp17.000: Akar Bertahan (Ubi Kukus), Tanah Perjuangan (Singkong), Rasa Rakyat (Pisang Goreng), Meja Keputusan (Roti Gambang).',
+    details: [
+      { label: 'Harga', val: 'Rp 17.000 / paket' },
+      { label: 'Varian', val: '4 paket pilihan' },
+      { label: 'Makna', val: 'Karena keadilan terjangkau oleh semua' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0026.jpg',
+    tag: 'Event · Trial Opening',
+    title: 'Grand Trial Opening JIA Justice Caffe',
+    desc: 'Trial Opening: Jumat 9, 10, 11 Mei 2025 pukul 17:00–21:00. Nikmati warisan rasa Nusantara, diskusi bermakna, dan pelayanan berintegritas. Diskon 10% untuk semua menu!',
+    details: [
+      { label: 'Tanggal', val: '9/10/11 Mei 2025' },
+      { label: 'Waktu', val: '17:00 — 21:00 WIB' },
+      { label: 'Promo', val: '10% off semua menu' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0033.jpg',
+    tag: 'Eksterior · Malam',
+    title: 'Malam di JIA Justice Cafee',
+    desc: 'Gerbang megah dengan kolom berlampu dan ornamen lilin menyambut di malam hari. Setiap kedatangan di JIA adalah momen yang layak dikenang.',
+    details: [
+      { label: 'Suasana', val: 'Mewah, hangat, berkesan' },
+      { label: 'Pencahayaan', val: 'Lampu taman & lilin' },
+      { label: 'Arsitektur', val: 'Kolom batu klasik' }
+    ]
+  },
+  {
+    img: 'IMG-20260502-WA0034.jpg',
+    tag: 'Eksterior · Pembangunan',
+    title: 'Dari Awal yang Sederhana',
+    desc: 'Bangunan JIA Justice Caffe dengan banner hitam-emas bergaya resmi. Dari pondasi ini, standar baru dimulai. JIA memanggil mereka yang berintegritas.',
+    details: [
+      { label: 'Tagline', val: 'Be Part of the Standard. Be Part of JIA.' },
+      { label: 'Rekrutmen', val: 'Director, Admin, Barista, Marketing, Security' },
+      { label: 'Kontak', val: '085222322254' }
+    ]
+  }
+];
+
+// === LIGHTBOX LOGIC ===
+function openLightbox(index) {
+  const data = lightboxData[index];
+  if (!data) return;
+  document.getElementById('lbImg').src = data.img;
+  document.getElementById('lbImg').alt = data.title;
+
+  let detailsHTML = data.details.map(d => `
+    <div class="lb-detail-row">
+      <span class="lb-detail-label">${d.label}</span>
+      <span class="lb-detail-val">${d.val}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('lbInfo').innerHTML = `
+    <div class="lb-tag">${data.tag}</div>
+    <div class="lb-title">${data.title}</div>
+    <div class="lb-divider"></div>
+    <p class="lb-desc">${data.desc}</p>
+    <div class="lb-details">${detailsHTML}</div>
+  `;
+
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(e) {
+  if (!e || e.target === document.getElementById('lightbox') || e.target.classList.contains('lightbox-close')) {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+document.querySelectorAll('[data-lightbox]').forEach(item => {
+  item.addEventListener('click', () => {
+    openLightbox(parseInt(item.dataset.lightbox));
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox({ target: document.getElementById('lightbox') });
+});
+
+// === PARALLAX HERO ===
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent && y < window.innerHeight) {
+    heroContent.style.transform = `translateY(${y * 0.3}px)`;
+    heroContent.style.opacity = 1 - (y / window.innerHeight) * 1.5;
+  }
+});
+</script>
+</body>
+</html>
